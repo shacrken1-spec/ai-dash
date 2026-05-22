@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Personal OS"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<title>Personal OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --bg-base: #0a0a0a;
+  --bg-panel: #111111;
+  --bg-card: rgba(255,255,255,0.04);
+  --bg-card-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border-bright: rgba(255,255,255,0.15);
+
+  --neon-green: #00ff88;
+  --neon-blue: #00aaff;
+  --neon-orange: #ff6b00;
+  --neon-red: #ff3355;
+  --neon-purple: #aa44ff;
+  --neon-yellow: #ffcc00;
+
+  --text-primary: #f0f0f0;
+  --text-secondary: #888;
+  --text-muted: #555;
+
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════ */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--safe-top);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.top-bar-logo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--neon-green);
+  text-transform: uppercase;
+}
+
+.top-bar-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.top-bar-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 8px var(--neon-green);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.5; transform:scale(0.8); }
+}
+
+/* NAV TABS */
+.nav-tabs {
+  display: flex;
+  overflow-x: auto;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-base);
+  scrollbar-width: none;
+  position: sticky;
+  top: 53px;
+  z-index: 99;
+  gap: 2px;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text-secondary); }
+.nav-tab.active {
+  color: var(--neon-green);
+  border-bottom-color: var(--neon-green);
+}
+
+/* PANELS */
+.panel {
+  display: none;
+  padding: 16px;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+.panel.active { display: flex; }
+
+/* CARDS */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: border-color var(--transition);
+}
+.card:hover { border-color: var(--border-bright); }
+
+.card-title {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title .accent { color: var(--neon-green); }
+
+/* ═══════════════════════════════════════════════
+   METRICS ROW
+═══════════════════════════════════════════════ */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.metric-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.metric-value.green { color: var(--neon-green); }
+.metric-value.red { color: var(--neon-red); }
+.metric-value.blue { color: var(--neon-blue); }
+.metric-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════
+   HOLDINGS TABLE
+═══════════════════════════════════════════════ */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.holdings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.holdings-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  background: rgba(255,255,255,0.02);
+}
+.holdings-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.holdings-table tr:last-child td { border-bottom: none; }
+.holdings-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+.ticker-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 4px;
+  color: var(--neon-green);
+  font-weight: 700;
+  font-size: 10px;
+}
+.pos-change { color: var(--neon-green); }
+.neg-change { color: var(--neon-red); }
+
+.btn-close-pos {
+  padding: 4px 8px;
+  background: rgba(255,51,85,0.1);
+  border: 1px solid rgba(255,51,85,0.25);
+  border-radius: 4px;
+  color: var(--neon-red);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: 0.5px;
+}
+.btn-close-pos:hover {
+  background: rgba(255,51,85,0.2);
+  border-color: var(--neon-red);
+}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-bright);
+  background: rgba(255,255,255,0.04);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all var(--transition);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.btn:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.25);
+}
+.btn-primary {
+  background: rgba(0,255,136,0.1);
+  border-color: rgba(0,255,136,0.3);
+  color: var(--neon-green);
+}
+.btn-primary:hover {
+  background: rgba(0,255,136,0.18);
+  border-color: var(--neon-green);
+  box-shadow: 0 0 12px rgba(0,255,136,0.15);
+}
+.btn-danger {
+  background: rgba(255,51,85,0.08);
+  border-color: rgba(255,51,85,0.25);
+  color: var(--neon-red);
+}
+.btn-danger:hover {
+  background: rgba(255,51,85,0.15);
+  border-color: var(--neon-red);
+}
+.btn-sm { padding: 5px 10px; font-size: 9px; }
+.btn-icon {
+  width: 28px; height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+/* ═══════════════════════════════════════════════
+   INPUTS & FORMS
+═══════════════════════════════════════════════ */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.form-input {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  transition: border-color var(--transition);
+  outline: none;
+  width: 100%;
+}
+.form-input:focus {
+  border-color: var(--neon-green);
+  background: rgba(255,255,255,0.06);
+}
+.form-input::placeholder { color: var(--text-muted); }
+
+select.form-input option {
+  background: #1a1a1a;
+  color: var(--text-primary);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+#toast-container {
+  position: fixed;
+  bottom: calc(20px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  width: calc(100% - 32px);
+  max-width: 400px;
+}
+.toast {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid;
+  animation: toast-in 0.3s ease forwards;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.3px;
+}
+.toast.success {
+  background: rgba(0,255,136,0.12);
+  border-color: rgba(0,255,136,0.3);
+  color: var(--neon-green);
+}
+.toast.error {
+  background: rgba(255,51,85,0.12);
+  border-color: rgba(255,51,85,0.3);
+  color: var(--neon-red);
+}
+.toast.warning {
+  background: rgba(255,204,0,0.12);
+  border-color: rgba(255,204,0,0.3);
+  color: var(--neon-yellow);
+}
+.toast.info {
+  background: rgba(0,170,255,0.12);
+  border-color: rgba(0,170,255,0.3);
+  color: var(--neon-blue);
+}
+@keyframes toast-in {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════
+   RISK CALCULATOR
+═══════════════════════════════════════════════ */
+.calc-result {
+  background: rgba(0,255,136,0.06);
+  border: 1px solid rgba(0,255,136,0.15);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.calc-result-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.calc-result-value {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--neon-green);
+  line-height: 1;
+}
+.calc-result-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* ═══════════════════════════════════════════════
+   JOURNAL TABLE
+═══════════════════════════════════════════════ */
+.journal-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color var(--transition);
+}
+.journal-item:hover { border-color: var(--border-bright); }
+.journal-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.journal-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.status-badge.watching {
+  background: rgba(255,204,0,0.1);
+  border: 1px solid rgba(255,204,0,0.25);
+  color: var(--neon-yellow);
+}
+.status-badge.active {
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.25);
+  color: var(--neon-green);
+}
+.status-badge.closed {
+  background: rgba(136,136,136,0.1);
+  border: 1px solid rgba(136,136,136,0.2);
+  color: var(--text-muted);
+}
+.status-badge.invalidated {
+  background: rgba(255,51,85,0.1);
+  border: 1px solid rgba(255,51,85,0.25);
+  color: var(--neon-red);
+}
+.journal-notes {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-family: var(--font-mono);
+}
+
+/* ═══════════════════════════════════════════════
+   BUDGET MODULE
+═══════════════════════════════════════════════ */
+.budget-summary {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+}
+.budget-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 13px;
+}
+.budget-row:last-child { border-bottom: none; }
+.budget-row-label { color: var(--text-secondary); }
+.budget-row-val { font-family: var(--font-mono); font-weight: 700; }
+
+.progress-bar-wrap {
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.progress-bar-fill.green { background: linear-gradient(90deg, var(--neon-green), #00cc66); }
+.progress-bar-fill.blue { background: linear-gradient(90deg, var(--neon-blue), #0066cc); }
+.progress-bar-fill.orange { background: linear-gradient(90deg, var(--neon-orange), #cc4400); }
+
+.slider-wrap { display: flex; flex-direction: column; gap: 8px; }
+.slider-label-row { display: flex; justify-content: space-between; align-items: center; }
+.slider-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--neon-green); }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0,255,136,0.4);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  cursor: pointer;
+  border: none;
+}
+
+/* ═══════════════════════════════════════════════
+   FITNESS MODULE
+═══════════════════════════════════════════════ */
+.day-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.day-tabs::-webkit-scrollbar { display: none; }
+.day-tab {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.day-tab.active {
+  background: rgba(0,170,255,0.1);
+  border-color: rgba(0,170,255,0.3);
+  color: var(--neon-blue);
+}
+.day-tab:hover:not(.active) { border-color: var(--border-bright); color: var(--text-secondary); }
+
+.exercise-item {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.exercise-name { font-size: 13px; color: var(--text-primary); }
+.exercise-detail {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.exercise-detail span {
+  background: rgba(0,170,255,0.08);
+  border: 1px solid rgba(0,170,255,0.15);
+  border-radius: 3px;
+  padding: 1px 6px;
+  color: var(--neon-blue);
+}
+.exercise-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════
+   HABITS MODULE
+═══════════════════════════════════════════════ */
+.habit-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  user-select: none;
+}
+.habit-item:hover { border-color: var(--border-bright); background: var(--bg-card-hover); }
+.habit-item.checked {
+  border-color: rgba(0,255,136,0.25);
+  background: rgba(0,255,136,0.05);
+}
+.habit-checkbox {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border-bright);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.habit-item.checked .habit-checkbox {
+  background: var(--neon-green);
+  border-color: var(--neon-green);
+}
+.habit-checkbox-mark {
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.habit-item.checked .habit-checkbox-mark { opacity: 1; }
+.habit-label { font-size: 14px; flex: 1; }
+.habit-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+
+.streak-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  background: rgba(255,107,0,0.08);
+  border: 1px solid rgba(255,107,0,0.2);
+  border-radius: var(--radius-sm);
+}
+.streak-icon { font-size: 28px; }
+.streak-count {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--neon-orange);
+  line-height: 1;
+}
+.streak-label { font-size: 12px; color: var(--text-secondary); }
+
+/* ═══════════════════════════════════════════════
+   MEDIA BACKLOG
+═══════════════════════════════════════════════ */
+.backlog-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+.backlog-item.completed .backlog-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.backlog-check {
+  width: 18px; height: 18px;
+  border: 1px solid var(--border-bright);
+  border-radius: 3px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.backlog-item.completed .backlog-check {
+  background: rgba(0,255,136,0.15);
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+  font-size: 11px;
+}
+.backlog-text { flex: 1; font-size: 13px; }
+.backlog-cat {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(170,68,255,0.1);
+  border: 1px solid rgba(170,68,255,0.2);
+  color: var(--neon-purple);
+  letter-spacing: 0.5px;
+}
+.backlog-delete {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+  transition: color var(--transition);
+  flex-shrink: 0;
+}
+.backlog-delete:hover { color: var(--neon-red); }
+
+/* ═══════════════════════════════════════════════
+   THURSDAY MODE
+═══════════════════════════════════════════════ */
+.thursday-banner {
+  display: none;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(255,204,0,0.08), rgba(255,107,0,0.08));
+  border: 1px solid rgba(255,204,0,0.25);
+  border-radius: var(--radius);
+  margin: 16px;
+  margin-bottom: 0;
+}
+.thursday-mode .thursday-banner { display: block; }
+.thursday-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--neon-yellow);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.thursday-items { display: flex; flex-direction: column; gap: 6px; }
+.thursday-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.thursday-item input[type="checkbox"] { accent-color: var(--neon-yellow); }
+
+/* ═══════════════════════════════════════════════
+   DIVIDER / UTIL
+═══════════════════════════════════════════════ */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.items-list { display: flex; flex-direction: column; gap: 8px; }
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--neon-green);
+  background: rgba(0,255,136,0.08);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+.live-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal-sheet {
+  background: #161616;
+  border: 1px solid var(--border-bright);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  width: 100%;
+  max-width: 600px;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border-bright);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+.modal-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; justify-content: center; }
+
+/* Spinner */
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-top-color: var(--neon-green);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════════════════
+   SUPABASE CONFIG NOTICE
+═══════════════════════════════════════════════ */
+.config-notice {
+  background: rgba(255,107,0,0.08);
+  border: 1px solid rgba(255,107,0,0.25);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--neon-orange);
+  line-height: 1.6;
+  display: none;
+}
+.config-notice.show { display: block; }
+.config-notice a { color: var(--neon-blue); }
+
+/* API key input */
+.config-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.config-row .form-input { flex: 1; min-width: 0; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar-logo">Personal OS</div>
+    <div id="topbar-time" class="top-bar-time"></div>
+    <div class="top-bar-dot"></div>
+  </div>
+
+  <!-- THURSDAY BANNER (shown only on Thursday) -->
+  <div class="thursday-banner" id="thursday-banner">
+    <div class="thursday-title">🗓 Thursday Review Protocol</div>
+    <div class="thursday-items">
+      <label class="thursday-item"><input type="checkbox"/> Finalize weekly budget allocation</label>
+      <label class="thursday-item"><input type="checkbox"/> Review 5-day workout split performance</label>
+      <label class="thursday-item"><input type="checkbox"/> Trading playbook: log this week's setups</label>
+      <label class="thursday-item"><input type="checkbox"/> Update cash balance & portfolio P/L</label>
+      <label class="thursday-item"><input type="checkbox"/> Fruit Fund contribution confirmed</label>
+    </div>
+  </div>
+
+  <!-- SUPABASE CONFIG (shown before setup) -->
+  <div id="config-section" style="padding:16px; display:none;">
+    <div class="card">
+      <div class="card-title">⚙️ Supabase Configuration</div>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px; line-height:1.6;">
+        Enter your Supabase project credentials. These are stored locally in this browser only.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Supabase Project URL</label>
+          <input type="url" class="form-input" id="cfg-url" placeholder="https://xxxx.supabase.co"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Supabase Anon Key</label>
+          <input type="text" class="form-input" id="cfg-key" placeholder="eyJhbGci..."/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alpha Vantage API Key</label>
+          <input type="text" class="form-input" id="cfg-finnhub" placeholder="VXTNLT3IL3AQ52XY"/>
+        </div>
+        <button class="btn btn-primary" onclick="saveConfig()" style="width:100%; justify-content:center;">
+          Save & Initialize
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAV TABS -->
+  <div class="nav-tabs" id="main-nav">
+    <button class="nav-tab active" data-panel="portfolio">Portfolio</button>
+    <button class="nav-tab" data-panel="playbook">Playbook</button>
+    <button class="nav-tab" data-panel="budget">Budget</button>
+    <button class="nav-tab" data-panel="fitness">Fitness</button>
+    <button class="nav-tab" data-panel="habits">Habits</button>
+    <button class="nav-tab" data-panel="backlog">Backlog</button>
+    <button class="nav-tab" data-panel="config">Config</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 1: PORTFOLIO
+  ═══════════════════════════════════════════════ -->
+  <div class="panel active" id="panel-portfolio">
+
+    <!-- Portfolio Header -->
+    <div class="card" style="border-color:rgba(0,255,136,0.15);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div class="card-title" style="margin:0">Portfolio</div>
+        <div class="live-badge"><div class="live-dot"></div>Live</div>
+      </div>
+      <div class="metrics-grid" id="portfolio-metrics">
+        <div class="metric-card">
+          <div class="metric-label">Total Value</div>
+          <div class="metric-value green" id="metric-total">$0.00</div>
+          <div class="metric-sub">Portfolio + Cash</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Cash Balance</div>
+          <div class="metric-value blue" id="metric-cash">$0.00</div>
+          <div class="metric-sub" id="metric-cash-weight">0% of portfolio</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total P/L</div>
+          <div class="metric-value" id="metric-pnl">$0.00</div>
+          <div class="metric-sub" id="metric-pnl-pct">0.00%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Active Holdings</div>
+          <div class="metric-value" id="metric-holdings">0</div>
+          <div class="metric-sub" id="metric-next-refresh">Refreshing in 60s</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Holdings Table -->
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Holdings</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddPositionModal()">+ Add</button>
+      </div>
+      <div class="table-wrap">
+        <table class="holdings-table">
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Price</th>
+              <th>Chg%</th>
+              <th>Qty</th>
+              <th>P/L $</th>
+              <th>P/L %</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="holdings-body">
+            <tr><td colspan="7" class="loading-state"><div class="spinner"></div> Loading</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Cash Management -->
+    <div class="card">
+      <div class="card-title">Cash Management</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Adjust Cash ($)</label>
+          <input type="number" class="form-input" id="cash-adjust-amount" placeholder="500.00" step="0.01"/>
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <label class="form-label">&nbsp;</label>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-primary" onclick="adjustCash(1)">+ Add</button>
+            <button class="btn btn-danger" onclick="adjustCash(-1)">− Sub</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 2: TRADING PLAYBOOK & RISK MANAGER
+  ═══════════════════════════════════════════════ -->
+  <div class="panel" id="panel-playbook">
+
+    <!-- Risk Calculator -->
+    <div class="card" style="border-color:rgba(0,170,255,0.15);">
+      <div class="card-title">Position Sizing Calculator</div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Account Size ($)</label>
+            <input type="number" class="form-input calc-input" id="calc-account" placeholder="10000" value="10000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Risk %</label>
+            <input type="number" class="form-input calc-input" id="calc-risk" placeholder="1.0" value="1.0" step="0.1"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Entry Price ($)</label>
+            <input type="number" class="form-input calc-input" id="calc-entry" placeholder="50.00" step="0.01"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stop Loss ($)</label>
+            <input type="number" class="form-input calc-input" id="calc-stop" placeholder="48.00" step="0.01"/>
+          </div>
+        </div>
+      </div>
+      <div class="calc-result" id="calc-result">
+        <div class="calc-result-label">Exact Shares to Buy</div>
+        <div class="calc-result-value" id="calc-shares">—</div>
+        <div class="calc-result-sub" id="calc-details">Enter values above to calculate</div>
+      </div>
+    </div>
+
+    <!-- Trade Journal -->
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Trade Journal</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddTradeModal()">+ Log Trade</button>
+      </div>
+      <div class="items-list" id="journal-list">
+        <div class="loading-state"><div class="spinner"></div> Loading</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 3: BUDGET & CASH FLOW
+  ═══════════════════════════════════════════════ -->
+  <div class="panel" id="panel-budget">
+
+    <!-- Income vs Expenses -->
+    <div class="card">
+      <div class="card-title">Monthly Cash Flow</div>
+      <div class="budget-summary">
+        <!-- Income -->
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">Income</div>
+          <div class="budget-row">
+            <span class="budget-row-label">Salary</span>
+            <span class="budget-row-val" style="color:var(--neon-green)">₪1,800</span>
+          </div>
+          <div class="budget-row">
+            <span class="budget-row-label">Allowance</span>
+            <span class="budget-row-val" style="color:var(--neon-green)">₪2,700</span>
+          </div>
+          <div class="budget-row" style="border-top:1px solid var(--border); padding-top:8px;">
+            <span class="budget-row-label" style="font-weight:700; color:var(--text-primary)">Total</span>
+            <span class="budget-row-val" style="color:var(--neon-green)">₪4,500</span>
+          </div>
+        </div>
+        <!-- Expenses -->
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">Fixed Expenses</div>
+          <div class="budget-row">
+            <span class="budget-row-label">Provident Fund</span>
+            <span class="budget-row-val" style="color:var(--neon-red)">₪500</span>
+          </div>
+          <div class="budget-row">
+            <span class="budget-row-label">Micha Stocks</span>
+            <span class="budget-row-val" style="color:var(--neon-red)">₪69</span>
+          </div>
+          <div class="budget-row">
+            <span class="budget-row-label">Gym</span>
+            <span class="budget-row-val" style="color:var(--neon-red)">₪180</span>
+          </div>
+          <div class="budget-row">
+            <span class="budget-row-label">AI Tools</span>
+            <span class="budget-row-val" style="color:var(--neon-red)">₪30</span>
+          </div>
+          <div class="budget-row" style="border-top:1px solid var(--border); padding-top:8px;">
+            <span class="budget-row-label" style="font-weight:700; color:var(--text-primary)">Total Fixed</span>
+            <span class="budget-row-val" style="color:var(--neon-red)">₪779</span>
+          </div>
+        </div>
+      </div>
+      <div class="divider" style="margin:12px 0;"></div>
+      <div class="budget-row" style="padding:0;">
+        <span class="budget-row-label" style="font-size:15px; color:var(--text-primary); font-weight:700;">Remaining Discretionary</span>
+        <span class="budget-row-val" style="font-size:18px; color:var(--neon-yellow);">₪3,721</span>
+      </div>
+    </div>
+
+    <!-- Allocation Slider -->
+    <div class="card">
+      <div class="card-title">Discretionary Allocator</div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+
+        <!-- Investment Portfolio Slider -->
+        <div class="slider-wrap">
+          <div class="slider-label-row">
+            <div>
+              <div class="form-label">Investment Portfolio</div>
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Target: ₪1,500–₪3,000</div>
+            </div>
+            <div class="slider-val" id="invest-val">₪1,500</div>
+          </div>
+          <input type="range" id="invest-slider" min="1500" max="3000" value="1500" step="50" oninput="updateBudgetAlloc()"/>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill green" id="invest-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Fruit Fund (auto-calculated) -->
+        <div class="slider-wrap">
+          <div class="slider-label-row">
+            <div>
+              <div class="form-label">Fruit Fund (Savings)</div>
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">Remainder auto-allocated</div>
+            </div>
+            <div class="slider-val" id="fruit-val" style="color:var(--neon-blue);">₪2,221</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill blue" id="fruit-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Unallocated -->
+        <div class="slider-wrap">
+          <div class="slider-label-row">
+            <div><div class="form-label">Unallocated / Flex</div></div>
+            <div class="slider-val" id="flex-val" style="color:var(--neon-orange);">₪0</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill orange" id="flex-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:12px;">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;">
+            <div>
+              <div class="metric-label">Portfolio</div>
+              <div id="summary-invest" style="font-family:var(--font-mono); font-size:13px; color:var(--neon-green); font-weight:700; margin-top:4px;">₪1,500</div>
+            </div>
+            <div>
+              <div class="metric-label">Fruit Fund</div>
+              <div id="summary-fruit" style="font-family:var(--font-mono); font-size:13px; color:var(--neon-blue); font-weight:700; margin-top:4px;">₪2,221</div>
+            </div>
+            <div>
+              <div class="metric-label">Flex</div>
+              <div id="summary-flex" style="font-family:var(--font-mono); font-size:13px; color:var(--neon-orange); font-weight:700; margin-top:4px;">₪0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 4: FITNESS TRACKER
+  ═══════════════════════════════════════════════ -->
+  <div class="panel" id="panel-fitness">
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">5-Day Hypertrophy Split</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddExerciseModal()">+ Exercise</button>
+      </div>
+      <div class="day-tabs" id="day-tabs">
+        <button class="day-tab active" data-day="0">Mon · Chest</button>
+        <button class="day-tab" data-day="1">Tue · Back</button>
+        <button class="day-tab" data-day="2">Wed · Legs</button>
+        <button class="day-tab" data-day="3">Thu · Shoulders</button>
+        <button class="day-tab" data-day="4">Fri · Arms</button>
+      </div>
+    </div>
+
+    <div class="card" id="exercises-card">
+      <div class="items-list" id="exercises-list">
+        <div class="loading-state"><div class="spinner"></div> Loading</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 5: HABITS & STREAKS
+  ═══════════════════════════════════════════════ -->
+  <div class="panel" id="panel-habits">
+
+    <!-- Streak Display -->
+    <div class="card">
+      <div class="streak-display">
+        <div class="streak-icon">🔥</div>
+        <div>
+          <div class="streak-count" id="streak-count">0</div>
+          <div class="streak-label">Day Streak</div>
+        </div>
+        <div style="margin-left:auto; text-align:right;">
+          <div style="font-family:var(--font-mono); font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted);">Last Completed</div>
+          <div id="streak-last-date" style="font-family:var(--font-mono); font-size:11px; color:var(--text-secondary); margin-top:4px;">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habits Checklist -->
+    <div class="card">
+      <div class="card-title">Daily Protocols</div>
+      <div class="items-list" id="habits-list">
+        <div class="habit-item" data-habit="minoxidil" onclick="toggleHabit('minoxidil')">
+          <div class="habit-checkbox"><span class="habit-checkbox-mark">✓</span></div>
+          <div>
+            <div class="habit-label">Kirkland Minoxidil</div>
+            <div class="habit-sub">2ml topical application · morning</div>
+          </div>
+        </div>
+        <div class="habit-item" data-habit="creatine" onclick="toggleHabit('creatine')">
+          <div class="habit-checkbox"><span class="habit-checkbox-mark">✓</span></div>
+          <div>
+            <div class="habit-label">Creatine Monohydrate</div>
+            <div class="habit-sub">5g daily · with water</div>
+          </div>
+        </div>
+        <div class="habit-item" data-habit="magnesium" onclick="toggleHabit('magnesium')">
+          <div class="habit-checkbox"><span class="habit-checkbox-mark">✓</span></div>
+          <div>
+            <div class="habit-label">Magnesium Bisglycinate</div>
+            <div class="habit-sub">400mg · before sleep</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn btn-primary" onclick="submitHabits()" style="width:100%; justify-content:center; padding:14px;">
+        ✓ Confirm Today's Protocols
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODULE 6: MEDIA BACKLOG
+  ═══════════════════════════════════════════════ -->
+  <div class="panel" id="panel-backlog">
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">Add to Backlog</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="form-row">
+          <div class="form-group" style="flex:2;">
+            <label class="form-label">Title / Item</label>
+            <input type="text" class="form-input" id="backlog-title" placeholder="e.g. Chainsaw Man Ch. 145"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-input" id="backlog-cat">
+              <option value="Manga">Manga</option>
+              <option value="Anime">Anime</option>
+              <option value="Game">Game</option>
+              <option value="Film">Film</option>
+              <option value="Book">Book</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addBacklogItem()" style="justify-content:center;">Add to Backlog</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-bottom:10px;">Backlog</div>
+      <div class="items-list" id="backlog-list">
+        <div class="loading-state"><div class="spinner"></div> Loading</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       CONFIG TAB
+  ═══════════════════════════════════════════════ -->
+  <div class="panel" id="panel-config">
+    <div class="card">
+      <div class="card-title">Supabase & API Configuration</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="form-group">
+          <label class="form-label">Supabase URL</label>
+          <input type="url" class="form-input" id="cfg-url-main" placeholder="https://xxxx.supabase.co"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Supabase Anon Key</label>
+          <input type="text" class="form-input" id="cfg-key-main" placeholder="eyJhbGci..."/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alpha Vantage API Key</label>
+          <input type="text" class="form-input" id="cfg-finnhub-main" placeholder="VXTNLT3IL3AQ52XY"/>
+        </div>
+        <button class="btn btn-primary" onclick="saveConfigMain()" style="justify-content:center;">Save Configuration</button>
+        <button class="btn btn-danger" onclick="clearConfig()" style="justify-content:center;">Clear All Config</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SQL Schema</div>
+      <p style="font-size:12px; color:var(--text-secondary); line-height:1.6; margin-bottom:12px;">
+        Run this in your Supabase SQL editor to create all required tables.
+      </p>
+      <div id="sql-block" style="
+        background: rgba(0,0,0,0.4);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: #7ec8e3;
+        line-height: 1.7;
+        overflow-x: auto;
+        white-space: pre;
+        max-height: 300px;
+        overflow-y: auto;
+      "></div>
+      <button class="btn" style="width:100%; justify-content:center; margin-top:10px;" onclick="copySql()">Copy SQL Schema</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">App Info</div>
+      <div class="budget-row">
+        <span class="budget-row-label">Version</span>
+        <span class="budget-row-val" style="font-family:var(--font-mono); font-size:12px;">1.0.0</span>
+      </div>
+      <div class="budget-row">
+        <span class="budget-row-label">Price refresh</span>
+        <span class="budget-row-val" style="font-family:var(--font-mono); font-size:12px;">Every 60s</span>
+      </div>
+      <div class="budget-row">
+        <span class="budget-row-label">Data engine</span>
+        <span class="budget-row-val" style="font-family:var(--font-mono); font-size:12px;">Alpha Vantage REST API</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- ═══════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════ -->
+
+<!-- Add Position Modal -->
+<div class="modal-overlay" id="modal-add-position">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Position</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ticker</label>
+          <input type="text" class="form-input" id="pos-ticker" placeholder="AAPL" style="text-transform:uppercase;"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Name</label>
+          <input type="text" class="form-input" id="pos-name" placeholder="Apple Inc."/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Purchase Price ($)</label>
+          <input type="number" class="form-input" id="pos-price" placeholder="150.00" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quantity (Shares)</label>
+          <input type="number" class="form-input" id="pos-qty" placeholder="10" step="1"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-add-position')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPosition()">Add Position</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Trade Modal -->
+<div class="modal-overlay" id="modal-add-trade">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Trade Setup</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ticker</label>
+          <input type="text" class="form-input" id="trade-ticker" placeholder="TSLA" style="text-transform:uppercase;"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="trade-status">
+            <option value="watching">Watching</option>
+            <option value="active">Active</option>
+            <option value="closed">Closed</option>
+            <option value="invalidated">Invalidated</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Volume Profile Structure</label>
+        <input type="text" class="form-input" id="trade-vp" placeholder="e.g. HVN at 220, POC at 215, LVN at 210"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price Action Confirmation</label>
+        <input type="text" class="form-input" id="trade-pa" placeholder="e.g. Bullish engulfing at HVN support, volume spike"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-input" id="trade-notes" placeholder="Additional setup notes..."/>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-add-trade')">Cancel</button>
+      <button class="btn btn-primary" onclick="addTrade()">Log Setup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Exercise Modal -->
+<div class="modal-overlay" id="modal-add-exercise">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Exercise</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="form-group">
+        <label class="form-label">Exercise Name</label>
+        <input type="text" class="form-input" id="ex-name" placeholder="Bench Press"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Sets</label>
+          <input type="number" class="form-input" id="ex-sets" placeholder="4" min="1" max="20"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reps</label>
+          <input type="number" class="form-input" id="ex-reps" placeholder="8" min="1" max="100"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Weight (kg)</label>
+        <input type="number" class="form-input" id="ex-weight" placeholder="80" step="0.5"/>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-add-exercise')">Cancel</button>
+      <button class="btn btn-primary" onclick="addExercise()">Add Exercise</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Exercise Modal -->
+<div class="modal-overlay" id="modal-edit-exercise">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Exercise</div>
+    <input type="hidden" id="edit-ex-id"/>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="form-group">
+        <label class="form-label">Exercise Name</label>
+        <input type="text" class="form-input" id="edit-ex-name" placeholder="Bench Press"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Sets</label>
+          <input type="number" class="form-input" id="edit-ex-sets" placeholder="4"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reps</label>
+          <input type="number" class="form-input" id="edit-ex-reps" placeholder="8"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Weight (kg)</label>
+        <input type="number" class="form-input" id="edit-ex-weight" placeholder="80" step="0.5"/>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-edit-exercise')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditExercise()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT ENGINE
+═══════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ═══════════════════════════════════════
+// CONSTANTS & STATE
+// ═══════════════════════════════════════
+const BUDGET = Object.freeze({
+  SALARY: 1800,
+  ALLOWANCE: 2700,
+  PROVIDENT_FUND: 500,
+  MICHA_STOCKS: 69,
+  GYM: 180,
+  AI_TOOLS: 30,
+  get TOTAL_INCOME() { return this.SALARY + this.ALLOWANCE; },
+  get TOTAL_FIXED() { return this.PROVIDENT_FUND + this.MICHA_STOCKS + this.GYM + this.AI_TOOLS; },
+  get REMAINING() { return this.TOTAL_INCOME - this.TOTAL_FIXED; } // 3721
+});
+
+const WORKOUT_DAYS = [
+  { label: 'Mon · Chest', name: 'Chest & Push' },
+  { label: 'Tue · Back', name: 'Back & Pull' },
+  { label: 'Wed · Legs', name: 'Legs & Glutes' },
+  { label: 'Thu · Shoulders', name: 'Shoulders & Traps' },
+  { label: 'Fri · Arms', name: 'Arms & Abs' }
+];
+
+const DEFAULT_EXERCISES = [
+  // Day 0 – Chest
+  [
+    { name: 'Flat Barbell Bench Press', sets: 4, reps: 8, weight: 80 },
+    { name: 'Incline DB Press', sets: 3, reps: 10, weight: 26 },
+    { name: 'Cable Fly (Low)', sets: 3, reps: 12, weight: 15 },
+    { name: 'Dips (Weighted)', sets: 3, reps: 10, weight: 10 }
+  ],
+  // Day 1 – Back
+  [
+    { name: 'Deadlift', sets: 4, reps: 5, weight: 120 },
+    { name: 'Weighted Pull-Ups', sets: 3, reps: 8, weight: 10 },
+    { name: 'Pendlay Row', sets: 3, reps: 8, weight: 80 },
+    { name: 'Cable Row (Close Grip)', sets: 3, reps: 12, weight: 60 }
+  ],
+  // Day 2 – Legs
+  [
+    { name: 'Back Squat', sets: 4, reps: 6, weight: 100 },
+    { name: 'Romanian Deadlift', sets: 3, reps: 10, weight: 80 },
+    { name: 'Leg Press', sets: 3, reps: 12, weight: 160 },
+    { name: 'Leg Curl (Machine)', sets: 3, reps: 12, weight: 50 },
+    { name: 'Calf Raises', sets: 4, reps: 15, weight: 60 }
+  ],
+  // Day 3 – Shoulders
+  [
+    { name: 'Overhead Press (BB)', sets: 4, reps: 8, weight: 60 },
+    { name: 'DB Lateral Raise', sets: 4, reps: 15, weight: 12 },
+    { name: 'Face Pulls', sets: 3, reps: 15, weight: 20 },
+    { name: 'Shrugs (DB)', sets: 3, reps: 12, weight: 30 }
+  ],
+  // Day 4 – Arms
+  [
+    { name: 'Barbell Curl', sets: 3, reps: 10, weight: 40 },
+    { name: 'Hammer Curl', sets: 3, reps: 12, weight: 16 },
+    { name: 'Skull Crushers', sets: 3, reps: 10, weight: 30 },
+    { name: 'Tricep Pushdown', sets: 3, reps: 15, weight: 25 },
+    { name: 'Ab Wheel Rollout', sets: 3, reps: 12, weight: 0 }
+  ]
+];
+
+// App State
+let state = {
+  supabaseClient: null,
+  finnhubKey: '',
+  positions: [],
+  cashBalance: 0,
+  livePrices: {},
+  priceCountdown: 60,
+  priceInterval: null,
+  countdownInterval: null,
+  selectedDay: 0,
+  exercises: [],
+  trades: [],
+  backlog: [],
+  habits: { minoxidil: false, creatine: false, magnesium: false },
+  streak: 0,
+  streakLastDate: null
+};
+
+// ═══════════════════════════════════════
+// CONFIG & INIT
+// ═══════════════════════════════════════
+
+function getConfig() {
+  return {
+    url: localStorage.getItem('sb_url') || '',
+    key: localStorage.getItem('sb_key') || '',
+    finnhub: localStorage.getItem('finnhub_key') || ''
+  };
+}
+
+function saveConfig() {
+  const url = document.getElementById('cfg-url')?.value.trim();
+  const key = document.getElementById('cfg-key')?.value.trim();
+  const fh  = document.getElementById('cfg-finnhub')?.value.trim();
+  if (!url || !key) { showToast('Enter Supabase URL and Key', 'warning'); return; }
+  localStorage.setItem('sb_url', url);
+  localStorage.setItem('sb_key', key);
+  if (fh) localStorage.setItem('finnhub_key', fh);
+  showToast('Config saved. Reloading…', 'success');
+  setTimeout(() => location.reload(), 800);
+}
+
+function saveConfigMain() {
+  const url = document.getElementById('cfg-url-main').value.trim();
+  const key = document.getElementById('cfg-key-main').value.trim();
+  const fh  = document.getElementById('cfg-finnhub-main').value.trim();
+  if (!url || !key) { showToast('Enter Supabase URL and Key', 'warning'); return; }
+  localStorage.setItem('sb_url', url);
+  localStorage.setItem('sb_key', key);
+  if (fh) localStorage.setItem('finnhub_key', fh);
+  showToast('Config saved. Reloading…', 'success');
+  setTimeout(() => location.reload(), 800);
+}
+
+function clearConfig() {
+  if (!confirm('Clear all configuration? This cannot be undone.')) return;
+  localStorage.clear();
+  showToast('Config cleared. Reloading…', 'info');
+  setTimeout(() => location.reload(), 800);
+}
+
+async function initSupabase() {
+  const cfg = getConfig();
+  if (!cfg.url || !cfg.key) return false;
+
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    state.supabaseClient = createClient(cfg.url, cfg.key);
+    state.finnhubKey = cfg.finnhub;
+
+    // Verify connection
+    const { error } = await state.supabaseClient.from('cash_balance').select('id').limit(1);
+    if (error && error.code === '42P01') {
+      showToast('Tables missing. Run SQL schema in Supabase.', 'warning');
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('Supabase init error:', err);
+    showToast('Supabase init failed. Check config.', 'error');
+    return false;
+  }
+}
+
+async function bootstrap() {
+  clockTick();
+  setInterval(clockTick, 1000);
+  checkThursday();
+  updateBudgetAlloc();
+
+  // Nav tab routing
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panelId = 'panel-' + btn.dataset.panel;
+      const panel = document.getElementById(panelId);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  // Risk calculator live update
+  document.querySelectorAll('.calc-input').forEach(inp => {
+    inp.addEventListener('input', calcPositionSize);
+  });
+
+  // Close modals on backdrop click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closeModal(overlay.id);
+    });
+  });
+
+  // Day tabs
+  document.querySelectorAll('.day-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.selectedDay = parseInt(tab.dataset.day);
+      renderExercises();
+    });
+  });
+
+  // Load config fields
+  const cfg = getConfig();
+  const cfgUrlMain = document.getElementById('cfg-url-main');
+  const cfgKeyMain = document.getElementById('cfg-key-main');
+  const cfgFhMain  = document.getElementById('cfg-finnhub-main');
+  if (cfgUrlMain) cfgUrlMain.value = cfg.url;
+  if (cfgKeyMain) cfgKeyMain.value = cfg.key;
+  if (cfgFhMain)  cfgFhMain.value  = cfg.finnhub;
+
+  // SQL Schema display
+  populateSqlBlock();
+
+  // Try Supabase
+  const connected = await initSupabase();
+  if (!connected) {
+    renderOfflineUI();
+    return;
+  }
+
+  // Load all data
+  await Promise.allSettled([
+    loadCashBalance(),
+    loadPositions(),
+    loadTrades(),
+    loadExercises(),
+    loadBacklog(),
+    loadHabits()
+  ]);
+
+  // Start price engine
+  await fetchAllPrices();
+  startPriceEngine();
+}
+
+function renderOfflineUI() {
+  document.getElementById('holdings-body').innerHTML =
+    `<tr><td colspan="7" style="padding:20px; text-align:center; color:var(--text-muted); font-family:var(--font-mono); font-size:11px;">
+      Configure Supabase in the Config tab to enable live data
+    </td></tr>`;
+  document.getElementById('journal-list').innerHTML = `<div style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px; text-align:center; padding:20px;">Configure Supabase to load data</div>`;
+  document.getElementById('exercises-list').innerHTML = `<div style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px; text-align:center; padding:20px;">Configure Supabase to load data</div>`;
+  document.getElementById('backlog-list').innerHTML = `<div style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px; text-align:center; padding:20px;">Configure Supabase to load data</div>`;
+}
+
+// ═══════════════════════════════════════
+// CLOCK & THURSDAY CHECK
+// ═══════════════════════════════════════
+
+function clockTick() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  const el = document.getElementById('topbar-time');
+  if (el) el.textContent = `${h}:${m}:${s}`;
+}
+
+function checkThursday() {
+  const day = new Date().getDay(); // 4 = Thursday
+  if (day === 4) {
+    document.getElementById('app').classList.add('thursday-mode');
+  }
+}
+
+// ═══════════════════════════════════════
+// MODULE 1: PORTFOLIO
+// ═══════════════════════════════════════
+
+async function loadCashBalance() {
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('cash_balance')
+      .select('*')
+      .order('id', { ascending: true })
+      .limit(1)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') {
+        // No row exists — create one
+        const { data: newRow, error: insertErr } = await state.supabaseClient
+          .from('cash_balance')
+          .insert([{ balance: 0 }])
+          .select()
+          .single();
+        if (insertErr) throw insertErr;
+        state.cashBalance = 0;
+      } else {
+        throw error;
+      }
+    } else {
+      state.cashBalance = parseFloat(data.balance) || 0;
+    }
+  } catch (err) {
+    console.error('loadCashBalance error:', err);
+    state.cashBalance = 0;
+  }
+}
+
+async function loadPositions() {
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('portfolio_positions')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+    state.positions = data || [];
+  } catch (err) {
+    console.error('loadPositions error:', err);
+    state.positions = [];
+  }
+}
+
+async function addPosition() {
+  const ticker   = document.getElementById('pos-ticker').value.trim().toUpperCase();
+  const name     = document.getElementById('pos-name').value.trim();
+  const price    = parseFloat(document.getElementById('pos-price').value);
+  const quantity = parseFloat(document.getElementById('pos-qty').value);
+
+  if (!ticker || !name || isNaN(price) || isNaN(quantity) || price <= 0 || quantity <= 0) {
+    showToast('Fill all position fields correctly', 'warning');
+    return;
+  }
+
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('portfolio_positions')
+      .insert([{ ticker, name, purchase_price: price, quantity }])
+      .select()
+      .single();
+
+    if (error) throw error;
+    state.positions.push(data);
+    closeModal('modal-add-position');
+    clearPositionForm();
+    showToast(`${ticker} added to portfolio`, 'success');
+    await fetchAllPrices();
+  } catch (err) {
+    console.error('addPosition error:', err);
+    showToast('Failed to add position: ' + err.message, 'error');
+  }
+}
+
+function clearPositionForm() {
+  ['pos-ticker','pos-name','pos-price','pos-qty'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+async function closePosition(positionId) {
+  const pos = state.positions.find(p => p.id === positionId);
+  if (!pos) { showToast('Position not found', 'error'); return; }
+
+  const livePrice = state.livePrices[pos.ticker];
+  if (!livePrice) {
+    showToast(`No live price for ${pos.ticker}. Retry after refresh.`, 'warning');
+    return;
+  }
+
+  const returnedCapital = livePrice * parseFloat(pos.quantity);
+  const confirmMsg = `Close ${pos.ticker}?\n${pos.quantity} shares × $${livePrice.toFixed(2)} = $${returnedCapital.toFixed(2)} → Cash`;
+
+  if (!confirm(confirmMsg)) return;
+
+  try {
+    // Delete position
+    const { error: deleteErr } = await state.supabaseClient
+      .from('portfolio_positions')
+      .delete()
+      .eq('id', positionId);
+    if (deleteErr) throw deleteErr;
+
+    // Update cash balance
+    const newBalance = state.cashBalance + returnedCapital;
+    const { error: cashErr } = await state.supabaseClient
+      .from('cash_balance')
+      .update({ balance: newBalance, updated_at: new Date().toISOString() })
+      .eq('id', 1); // Always row 1
+
+    if (cashErr) {
+      // If update by id=1 fails, try without filter (update the single row)
+      const { error: cashErr2 } = await state.supabaseClient
+        .from('cash_balance')
+        .update({ balance: newBalance, updated_at: new Date().toISOString() })
+        .gte('id', 0);
+      if (cashErr2) throw cashErr2;
+    }
+
+    state.cashBalance = newBalance;
+    state.positions = state.positions.filter(p => p.id !== positionId);
+    delete state.livePrices[pos.ticker];
+
+    renderPortfolioMetrics();
+    renderHoldings();
+    showToast(`${pos.ticker} closed · +$${returnedCapital.toFixed(2)} to cash`, 'success');
+  } catch (err) {
+    console.error('closePosition error:', err);
+    showToast('Failed to close position: ' + err.message, 'error');
+  }
+}
+
+async function adjustCash(direction) {
+  const amount = parseFloat(document.getElementById('cash-adjust-amount').value);
+  if (isNaN(amount) || amount <= 0) {
+    showToast('Enter a valid amount', 'warning');
+    return;
+  }
+
+  const delta = direction * amount;
+  const newBalance = Math.max(0, state.cashBalance + delta);
+
+  try {
+    const { error } = await state.supabaseClient
+      .from('cash_balance')
+      .update({ balance: newBalance, updated_at: new Date().toISOString() })
+      .gte('id', 0);
+
+    if (error) throw error;
+    state.cashBalance = newBalance;
+    renderPortfolioMetrics();
+    document.getElementById('cash-adjust-amount').value = '';
+    showToast(`Cash ${direction > 0 ? 'added' : 'subtracted'}: $${amount.toFixed(2)}`, 'success');
+  } catch (err) {
+    console.error('adjustCash error:', err);
+    showToast('Failed to update cash: ' + err.message, 'error');
+  }
+}
+
+// ── LIVE PRICE ENGINE ──
+
+function startPriceEngine() {
+  if (state.priceInterval) clearInterval(state.priceInterval);
+  if (state.countdownInterval) clearInterval(state.countdownInterval);
+
+  state.priceCountdown = 60;
+
+  state.priceInterval = setInterval(async () => {
+    state.priceCountdown = 60;
+    await fetchAllPrices();
+  }, 60000);
+
+  state.countdownInterval = setInterval(() => {
+    state.priceCountdown = Math.max(0, state.priceCountdown - 1);
+    const el = document.getElementById('metric-next-refresh');
+    if (el) el.textContent = `Refresh in ${state.priceCountdown}s`;
+  }, 1000);
+}
+
+async function fetchAllPrices() {
+  if (!state.finnhubKey || state.positions.length === 0) {
+    renderPortfolioMetrics();
+    renderHoldings();
+    return;
+  }
+
+  const tickers = [...new Set(state.positions.map(p => p.ticker))];
+  const el = document.getElementById('metric-next-refresh');
+  if (el) el.textContent = 'Fetching prices…';
+
+  for (const ticker of tickers) {
+    try {
+      await fetchSinglePrice(ticker);
+      // Alpha Vantage free tier: 25 req/day, 5 req/min — delay between calls
+      await sleep(13000);
+    } catch (err) {
+      console.warn(`Price fetch failed for ${ticker}:`, err.message);
+    }
+  }
+
+  renderPortfolioMetrics();
+  renderHoldings();
+}
+
+async function fetchSinglePrice(ticker) {
+  // Alpha Vantage GLOBAL_QUOTE endpoint
+  const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(ticker)}&apikey=${state.finnhubKey}`;
+
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+
+  if (response.status === 429) {
+    showToast('API Rate Limit. Retrying in 60s…', 'warning');
+    throw new Error('Rate limited');
+  }
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  // Alpha Vantage rate-limit message comes as a note field
+  if (data['Note'] || data['Information']) {
+    showToast('Alpha Vantage rate limit hit. Retrying in 60s…', 'warning');
+    throw new Error('Rate limited');
+  }
+
+  const quote = data['Global Quote'];
+  if (!quote || !quote['05. price']) {
+    throw new Error('Invalid price data for ' + ticker);
+  }
+
+  const price    = parseFloat(quote['05. price']);
+  const prevClose = parseFloat(quote['08. previous close']);
+  const change   = parseFloat(quote['09. change']);
+  const changePct = parseFloat(quote['10. change percent']?.replace('%','') || '0');
+
+  if (isNaN(price) || price <= 0) throw new Error('Bad price for ' + ticker);
+
+  state.livePrices[ticker] = { price, change, changePct, prevClose };
+}
+
+function renderPortfolioMetrics() {
+  let investedValue = 0;
+  let totalCost = 0;
+
+  for (const pos of state.positions) {
+    const liveData = state.livePrices[pos.ticker];
+    const livePrice = liveData ? liveData.price : parseFloat(pos.purchase_price);
+    const qty = parseFloat(pos.quantity);
+    investedValue += livePrice * qty;
+    totalCost += parseFloat(pos.purchase_price) * qty;
+  }
+
+  const totalPL = investedValue - totalCost;
+  const totalPLPct = totalCost > 0 ? (totalPL / totalCost) * 100 : 0;
+  const totalPortfolioValue = investedValue + state.cashBalance;
+  const cashWeightPct = totalPortfolioValue > 0
+    ? ((state.cashBalance / totalPortfolioValue) * 100).toFixed(1)
+    : '0.0';
+
+  setEl('metric-total', '$' + totalPortfolioValue.toFixed(2));
+  setEl('metric-cash', '$' + state.cashBalance.toFixed(2));
+  setEl('metric-cash-weight', `${cashWeightPct}% of portfolio`);
+
+  const plEl = document.getElementById('metric-pnl');
+  if (plEl) {
+    plEl.textContent = (totalPL >= 0 ? '+$' : '-$') + Math.abs(totalPL).toFixed(2);
+    plEl.className = 'metric-value ' + (totalPL >= 0 ? 'green' : 'red');
+  }
+  setEl('metric-pnl-pct', (totalPLPct >= 0 ? '+' : '') + totalPLPct.toFixed(2) + '%');
+  setEl('metric-holdings', String(state.positions.length));
+}
+
+function renderHoldings() {
+  const tbody = document.getElementById('holdings-body');
+  if (!tbody) return;
+
+  if (state.positions.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="padding:20px; text-align:center; color:var(--text-muted); font-family:var(--font-mono); font-size:11px;">No positions. Add one above.</td></tr>`;
+    return;
+  }
+
+  const rows = state.positions.map(pos => {
+    const liveData = state.livePrices[pos.ticker];
+    const livePrice = liveData ? liveData.price : null;
+    const changePct = liveData ? liveData.changePct : null;
+    const purchasePrice = parseFloat(pos.purchase_price);
+    const qty = parseFloat(pos.quantity);
+
+    const displayPrice = livePrice !== null ? livePrice : purchasePrice;
+    const plDollar = (displayPrice - purchasePrice) * qty;
+    const plPct = purchasePrice > 0 ? ((displayPrice - purchasePrice) / purchasePrice) * 100 : 0;
+
+    const plClass = plDollar >= 0 ? 'pos-change' : 'neg-change';
+    const chgStr = changePct !== null
+      ? `<span class="${changePct >= 0 ? 'pos-change' : 'neg-change'}">${changePct >= 0 ? '+' : ''}${changePct.toFixed(2)}%</span>`
+      : `<span style="color:var(--text-muted)">—</span>`;
+
+    return `<tr>
+      <td><span class="ticker-badge">${escHtml(pos.ticker)}</span></td>
+      <td>$${displayPrice.toFixed(2)}</td>
+      <td>${chgStr}</td>
+      <td>${qty}</td>
+      <td class="${plClass}">${plDollar >= 0 ? '+' : ''}$${Math.abs(plDollar).toFixed(2)}</td>
+      <td class="${plClass}">${plPct >= 0 ? '+' : ''}${plPct.toFixed(2)}%</td>
+      <td><button class="btn-close-pos" onclick="closePosition('${pos.id}')">Close</button></td>
+    </tr>`;
+  }).join('');
+
+  tbody.innerHTML = rows;
+}
+
+// ═══════════════════════════════════════
+// MODULE 2: PLAYBOOK & RISK
+// ═══════════════════════════════════════
+
+function calcPositionSize() {
+  const account  = parseFloat(document.getElementById('calc-account').value) || 0;
+  const riskPct  = parseFloat(document.getElementById('calc-risk').value) || 0;
+  const entry    = parseFloat(document.getElementById('calc-entry').value) || 0;
+  const stopLoss = parseFloat(document.getElementById('calc-stop').value) || 0;
+
+  const sharesEl  = document.getElementById('calc-shares');
+  const detailsEl = document.getElementById('calc-details');
+
+  if (!account || !riskPct || !entry || !stopLoss) {
+    sharesEl.textContent = '—';
+    detailsEl.textContent = 'Enter values above to calculate';
+    return;
+  }
+
+  const riskAmount = account * (riskPct / 100);
+  const stopDistance = Math.abs(entry - stopLoss);
+
+  if (stopDistance === 0) {
+    sharesEl.textContent = '∞';
+    detailsEl.textContent = 'Entry and stop loss cannot be the same price';
+    return;
+  }
+
+  const exactShares = Math.floor(riskAmount / stopDistance);
+  const positionCost = exactShares * entry;
+  const totalRisk = exactShares * stopDistance;
+
+  sharesEl.textContent = exactShares.toLocaleString();
+  detailsEl.textContent = `Risk: $${totalRisk.toFixed(2)} · Position: $${positionCost.toFixed(2)} · Stop dist: $${stopDistance.toFixed(2)}`;
+}
+
+async function loadTrades() {
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('playbook')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    state.trades = data || [];
+    renderTrades();
+  } catch (err) {
+    console.error('loadTrades error:', err);
+    state.trades = [];
+    renderTrades();
+  }
+}
+
+function renderTrades() {
+  const list = document.getElementById('journal-list');
+  if (!list) return;
+
+  if (state.trades.length === 0) {
+    list.innerHTML = `<div style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px; text-align:center; padding:20px;">No trade setups logged yet.</div>`;
+    return;
+  }
+
+  list.innerHTML = state.trades.map(trade => `
+    <div class="journal-item">
+      <div class="journal-item-header">
+        <div class="journal-meta">
+          <span class="ticker-badge">${escHtml(trade.ticker)}</span>
+          <span class="status-badge ${trade.status}">${escHtml(trade.status)}</span>
+          <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-muted);">${formatDate(trade.created_at)}</span>
+        </div>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="deleteTrade('${trade.id}')" title="Delete">✕</button>
+      </div>
+      ${trade.volume_profile ? `<div class="journal-notes"><span style="color:var(--text-muted)">VP:</span> ${escHtml(trade.volume_profile)}</div>` : ''}
+      ${trade.price_action ? `<div class="journal-notes"><span style="color:var(--text-muted)">PA:</span> ${escHtml(trade.price_action)}</div>` : ''}
+      ${trade.notes ? `<div class="journal-notes"><span style="color:var(--text-muted)">📝</span> ${escHtml(trade.notes)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function addTrade() {
+  const ticker = document.getElementById('trade-ticker').value.trim().toUpperCase();
+  const status = document.getElementById('trade-status').value;
+  const vp     = document.getElementById('trade-vp').value.trim();
+  const pa     = document.getElementById('trade-pa').value.trim();
+  const notes  = document.getElementById('trade-notes').value.trim();
+
+  if (!ticker) { showToast('Enter a ticker symbol', 'warning'); return; }
+
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('playbook')
+      .insert([{
+        ticker,
+        status,
+        volume_profile: vp || null,
+        price_action: pa || null,
+        notes: notes || null
+      }])
+      .select()
+      .single();
+
+    if (error) throw error;
+    state.trades.unshift(data);
+    renderTrades();
+    closeModal('modal-add-trade');
+    clearTradeForm();
+    showToast(`${ticker} setup logged`, 'success');
+  } catch (err) {
+    console.error('addTrade error:', err);
+    showToast('Failed to log trade: ' + err.message, 'error');
+  }
+}
+
+function clearTradeForm() {
+  ['trade-ticker','trade-vp','trade-pa','trade-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('trade-status').value = 'watching';
+}
+
+async function deleteTrade(id) {
+  if (!confirm('Delete this trade setup?')) return;
+  try {
+    const { error } = await state.supabaseClient
+      .from('playbook')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
+    state.trades = state.trades.filter(t => t.id != id);
+    renderTrades();
+    showToast('Trade deleted', 'info');
+  } catch (err) {
+    showToast('Failed to delete: ' + err.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════
+// MODULE 3: BUDGET
+// ═══════════════════════════════════════
+
+function updateBudgetAlloc() {
+  const REMAINING = 3721;
+  const investVal = parseInt(document.getElementById('invest-slider')?.value || 1500);
+  const fruitVal  = Math.max(0, REMAINING - investVal);
+  const flexVal   = 0; // No flex in this config — invest + fruit = remaining
+
+  setEl('invest-val', `₪${investVal.toLocaleString()}`);
+  setEl('fruit-val', `₪${fruitVal.toLocaleString()}`);
+  setEl('flex-val', `₪${flexVal.toLocaleString()}`);
+
+  setEl('summary-invest', `₪${investVal.toLocaleString()}`);
+  setEl('summary-fruit', `₪${fruitVal.toLocaleString()}`);
+  setEl('summary-flex', `₪${flexVal.toLocaleString()}`);
+
+  const investBar = document.getElementById('invest-bar');
+  const fruitBar  = document.getElementById('fruit-bar');
+  const flexBar   = document.getElementById('flex-bar');
+
+  if (investBar) investBar.style.width = ((investVal / REMAINING) * 100) + '%';
+  if (fruitBar)  fruitBar.style.width  = ((fruitVal  / REMAINING) * 100) + '%';
+  if (flexBar)   flexBar.style.width   = '0%';
+}
+
+// ═══════════════════════════════════════
+// MODULE 4: FITNESS
+// ═══════════════════════════════════════
+
+async function loadExercises() {
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('workouts')
+      .select('*')
+      .order('sort_order', { ascending: true });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      await seedDefaultExercises();
+    } else {
+      state.exercises = data;
+      renderExercises();
+    }
+  } catch (err) {
+    console.error('loadExercises error:', err);
+    state.exercises = [];
+    renderExercises();
+  }
+}
+
+async function seedDefaultExercises() {
+  const rows = [];
+  DEFAULT_EXERCISES.forEach((dayExs, dayIdx) => {
+    dayExs.forEach((ex, sortIdx) => {
+      rows.push({
+        day_index: dayIdx,
+        name: ex.name,
+        sets: ex.sets,
+        reps: ex.reps,
+        weight_kg: ex.weight,
+        sort_order: sortIdx
+      });
+    });
+  });
+
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('workouts')
+      .insert(rows)
+      .select();
+    if (error) throw error;
+    state.exercises = data || [];
+    renderExercises();
+    showToast('Default workout split loaded', 'info');
+  } catch (err) {
+    console.error('seedDefaultExercises error:', err);
+  }
+}
+
+function renderExercises() {
+  const list = document.getElementById('exercises-list');
+  if (!list) return;
+
+  const dayExercises = state.exercises.filter(e => e.day_index === state.selectedDay);
+
+  if (dayExercises.length === 0) {
+    list.innerHTML = `<div style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px; text-align:center; padding:20px;">No exercises. Add one above.</div>`;
+    return;
+  }
+
+  list.innerHTML = dayExercises.map(ex => `
+    <div class="exercise-item">
+      <div>
+        <div class="exercise-name">${escHtml(ex.name)}</div>
+        <div class="exercise-detail">
+          <span>${ex.sets} sets</span>
+          <span>${ex.reps} reps</span>
+          ${ex.weight_kg > 0 ? `<span>${ex.weight_kg}kg</span>` : '<span>BW</span>'}
+        </div>
+      </div>
+      <div class="exercise-actions">
+        <button class="btn btn-sm btn-icon" onclick="openEditExerciseModal('${ex.id}')" title="Edit">✎</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="deleteExercise('${ex.id}')" title="Delete">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addExercise() {
+  const name   = document.getElementById('ex-name').value.trim();
+  const sets   = parseInt(document.getElementById('ex-sets').value) || 3;
+  const reps   = parseInt(document.getElementById('ex-reps').value) || 10;
+  const weight = parseFloat(document.getElementById('ex-weight').value) || 0;
+
+  if (!name) { showToast('Enter exercise name', 'warning'); return; }
+
+  const dayExs = state.exercises.filter(e => e.day_index === state.selectedDay);
+  const sortOrder = dayExs.length;
+
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('workouts')
+      .insert([{
+        day_index: state.selectedDay,
+        name,
+        sets,
+        reps,
+        weight_kg: weight,
+        sort_order: sortOrder
+      }])
+      .select()
+      .single();
+
+    if (error) throw error;
+    state.exercises.push(data);
+    renderExercises();
+    closeModal('modal-add-exercise');
+    clearExerciseForm();
+    showToast(`${name} added`, 'success');
+  } catch (err) {
+    console.error('addExercise error:', err);
+    showToast('Failed to add exercise: ' + err.message, 'error');
+  }
+}
+
+function clearExerciseForm() {
+  ['ex-name','ex-sets','ex-reps','ex-weight'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function openEditExerciseModal(id) {
+  const ex = state.exercises.find(e => e.id == id);
+  if (!ex) return;
+  document.getElementById('edit-ex-id').value = ex.id;
+  document.getElementById('edit-ex-name').value = ex.name;
+  document.getElementById('edit-ex-sets').value = ex.sets;
+  document.getElementById('edit-ex-reps').value = ex.reps;
+  document.getElementById('edit-ex-weight').value = ex.weight_kg;
+  openModal('modal-edit-exercise');
+}
+
+async function saveEditExercise() {
+  const id     = document.getElementById('edit-ex-id').value;
+  const name   = document.getElementById('edit-ex-name').value.trim();
+  const sets   = parseInt(document.getElementById('edit-ex-sets').value) || 3;
+  const reps   = parseInt(document.getElementById('edit-ex-reps').value) || 10;
+  const weight = parseFloat(document.getElementById('edit-ex-weight').value) || 0;
+
+  if (!name) { showToast('Enter exercise name', 'warning'); return; }
+
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('workouts')
+      .update({ name, sets, reps, weight_kg: weight })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    const idx = state.exercises.findIndex(e => e.id == id);
+    if (idx !== -1) state.exercises[idx] = data;
+    renderExercises();
+    closeModal('modal-edit-exercise');
+    showToast(`${name} updated`, 'success');
+  } catch (err) {
+    console.error('saveEditExercise error:', err);
+    showToast('Failed to update: ' + err.message, 'error');
+  }
+}
+
+async function deleteExercise(id) {
+  const ex = state.exercises.find(e => e.id == id);
+  if (!confirm(`Delete "${ex?.name || 'exercise'}"?`)) return;
+
+  try {
+    const { error } = await state.supabaseClient
+      .from('workouts')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
+    state.exercises = state.exercises.filter(e => e.id != id);
+    renderExercises();
+    showToast('Exercise deleted', 'info');
+  } catch (err) {
+    showToast('Failed to delete: ' + err.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════
+// MODULE 5: HABITS & STREAKS
+// ═══════════════════════════════════════
+
+async function loadHabits() {
+  try {
+    // Load today's habit log
+    const today = getTodayStr();
+    const { data, error } = await state.supabaseClient
+      .from('habits_log')
+      .select('*')
+      .eq('log_date', today)
+      .limit(1)
+      .maybeSingle();
+
+    if (!error && data) {
+      state.habits.minoxidil = data.minoxidil || false;
+      state.habits.creatine  = data.creatine  || false;
+      state.habits.magnesium = data.magnesium || false;
+      renderHabitChecks();
+    }
+
+    // Load streak info
+    await computeStreak();
+  } catch (err) {
+    console.error('loadHabits error:', err);
+  }
+}
+
+async function computeStreak() {
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('habits_log')
+      .select('log_date, all_complete')
+      .eq('all_complete', true)
+      .order('log_date', { ascending: false })
+      .limit(60);
+
+    if (error) throw error;
+    if (!data || data.length === 0) {
+      state.streak = 0;
+      state.streakLastDate = null;
+      renderStreak();
+      return;
+    }
+
+    // Calculate current streak
+    let streak = 0;
+    let checkDate = new Date();
+    checkDate.setHours(0,0,0,0);
+
+    for (const row of data) {
+      const rowDate = new Date(row.log_date + 'T00:00:00');
+      const diffDays = Math.round((checkDate - rowDate) / 86400000);
+
+      if (diffDays === 0 || diffDays === 1) {
+        streak++;
+        checkDate = rowDate;
+      } else {
+        break;
+      }
+    }
+
+    state.streak = streak;
+    state.streakLastDate = data[0]?.log_date || null;
+    renderStreak();
+  } catch (err) {
+    console.error('computeStreak error:', err);
+    state.streak = 0;
+    renderStreak();
+  }
+}
+
+function toggleHabit(habitKey) {
+  state.habits[habitKey] = !state.habits[habitKey];
+  renderHabitChecks();
+}
+
+function renderHabitChecks() {
+  ['minoxidil','creatine','magnesium'].forEach(key => {
+    const el = document.querySelector(`[data-habit="${key}"]`);
+    if (el) el.classList.toggle('checked', state.habits[key]);
+  });
+}
+
+function renderStreak() {
+  setEl('streak-count', String(state.streak));
+  const lastEl = document.getElementById('streak-last-date');
+  if (lastEl) lastEl.textContent = state.streakLastDate ? formatDate(state.streakLastDate) : 'None yet';
+}
+
+async function submitHabits() {
+  const today = getTodayStr();
+  const allComplete = state.habits.minoxidil && state.habits.creatine && state.habits.magnesium;
+
+  try {
+    // Upsert today's log
+    const { error } = await state.supabaseClient
+      .from('habits_log')
+      .upsert([{
+        log_date: today,
+        minoxidil: state.habits.minoxidil,
+        creatine:  state.habits.creatine,
+        magnesium: state.habits.magnesium,
+        all_complete: allComplete
+      }], { onConflict: 'log_date' });
+
+    if (error) throw error;
+
+    await computeStreak();
+
+    if (allComplete) {
+      showToast('🔥 All protocols complete! Streak updated.', 'success');
+    } else {
+      const missing = Object.entries(state.habits)
+        .filter(([,v]) => !v)
+        .map(([k]) => k)
+        .join(', ');
+      showToast(`Saved (incomplete: ${missing})`, 'warning');
+    }
+  } catch (err) {
+    console.error('submitHabits error:', err);
+    showToast('Failed to save habits: ' + err.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════
+// MODULE 6: MEDIA BACKLOG
+// ═══════════════════════════════════════
+
+async function loadBacklog() {
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('media_backlog')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+    state.backlog = data || [];
+    renderBacklog();
+  } catch (err) {
+    console.error('loadBacklog error:', err);
+    state.backlog = [];
+    renderBacklog();
+  }
+}
+
+function renderBacklog() {
+  const list = document.getElementById('backlog-list');
+  if (!list) return;
+
+  if (state.backlog.length === 0) {
+    list.innerHTML = `<div style="color:var(--text-muted); font-family:var(--font-mono); font-size:11px; text-align:center; padding:20px;">Backlog is empty. Add something!</div>`;
+    return;
+  }
+
+  list.innerHTML = state.backlog.map(item => `
+    <div class="backlog-item ${item.completed ? 'completed' : ''}" id="backlog-${item.id}">
+      <div class="backlog-check" onclick="toggleBacklogItem('${item.id}', ${!item.completed})">
+        ${item.completed ? '✓' : ''}
+      </div>
+      <div class="backlog-text">${escHtml(item.title)}</div>
+      <span class="backlog-cat">${escHtml(item.category || 'Other')}</span>
+      <button class="backlog-delete" onclick="deleteBacklogItem('${item.id}')" title="Delete">✕</button>
+    </div>
+  `).join('');
+}
+
+async function addBacklogItem() {
+  const title    = document.getElementById('backlog-title').value.trim();
+  const category = document.getElementById('backlog-cat').value;
+
+  if (!title) { showToast('Enter a title', 'warning'); return; }
+
+  try {
+    const { data, error } = await state.supabaseClient
+      .from('media_backlog')
+      .insert([{ title, category, completed: false }])
+      .select()
+      .single();
+
+    if (error) throw error;
+    state.backlog.push(data);
+    renderBacklog();
+    document.getElementById('backlog-title').value = '';
+    showToast('Added to backlog', 'success');
+  } catch (err) {
+    console.error('addBacklogItem error:', err);
+    showToast('Failed to add: ' + err.message, 'error');
+  }
+}
+
+async function toggleBacklogItem(id, completed) {
+  try {
+    const { error } = await state.supabaseClient
+      .from('media_backlog')
+      .update({ completed })
+      .eq('id', id);
+
+    if (error) throw error;
+    const item = state.backlog.find(i => i.id == id);
+    if (item) item.completed = completed;
+    renderBacklog();
+  } catch (err) {
+    showToast('Failed to update: ' + err.message, 'error');
+  }
+}
+
+async function deleteBacklogItem(id) {
+  if (!confirm('Remove from backlog?')) return;
+  try {
+    const { error } = await state.supabaseClient
+      .from('media_backlog')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
+    state.backlog = state.backlog.filter(i => i.id != id);
+    renderBacklog();
+  } catch (err) {
+    showToast('Failed to delete: ' + err.message, 'error');
+  }
+}
+
+// ═══════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════
+
+function openModal(id) {
+  const overlay = document.getElementById(id);
+  if (overlay) {
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(id) {
+  const overlay = document.getElementById(id);
+  if (overlay) {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+function openAddPositionModal() { openModal('modal-add-position'); }
+function openAddTradeModal()    { openModal('modal-add-trade'); }
+function openAddExerciseModal() { openModal('modal-add-exercise'); }
+
+// ═══════════════════════════════════════
+// TOAST SYSTEM
+// ═══════════════════════════════════════
+
+function showToast(message, type = 'info', duration = 3500) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+
+  const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icons[type] || 'ℹ'}</span><span>${escHtml(message)}</span>`;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(8px)';
+    toast.style.transition = 'all 0.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
+// ═══════════════════════════════════════
+// SQL SCHEMA
+// ═══════════════════════════════════════
+
+const SQL_SCHEMA = `-- ═══════════════════════════════════════════════
+-- PERSONAL OS — SUPABASE SQL SCHEMA
+-- Run this in your Supabase SQL editor
+-- ═══════════════════════════════════════════════
+
+-- Enable UUID extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- ─── TABLE: cash_balance ───────────────────────
+CREATE TABLE IF NOT EXISTS public.cash_balance (
+  id           SERIAL PRIMARY KEY,
+  balance      NUMERIC(14, 2) NOT NULL DEFAULT 0,
+  updated_at   TIMESTAMPTZ DEFAULT NOW()
+);
+-- Seed with initial balance
+INSERT INTO public.cash_balance (balance) VALUES (0)
+  ON CONFLICT DO NOTHING;
+
+-- ─── TABLE: portfolio_positions ───────────────
+CREATE TABLE IF NOT EXISTS public.portfolio_positions (
+  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  ticker         TEXT NOT NULL,
+  name           TEXT NOT NULL,
+  purchase_price NUMERIC(14, 4) NOT NULL,
+  quantity       NUMERIC(14, 4) NOT NULL,
+  created_at     TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_positions_ticker
+  ON public.portfolio_positions(ticker);
+
+-- ─── TABLE: playbook ──────────────────────────
+CREATE TABLE IF NOT EXISTS public.playbook (
+  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  ticker         TEXT NOT NULL,
+  status         TEXT NOT NULL DEFAULT 'watching'
+                   CHECK (status IN ('watching','active','closed','invalidated')),
+  volume_profile TEXT,
+  price_action   TEXT,
+  notes          TEXT,
+  created_at     TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ─── TABLE: workouts ──────────────────────────
+CREATE TABLE IF NOT EXISTS public.workouts (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  day_index   SMALLINT NOT NULL CHECK (day_index BETWEEN 0 AND 4),
+  name        TEXT NOT NULL,
+  sets        SMALLINT NOT NULL DEFAULT 3,
+  reps        SMALLINT NOT NULL DEFAULT 10,
+  weight_kg   NUMERIC(8, 2) NOT NULL DEFAULT 0,
+  sort_order  SMALLINT NOT NULL DEFAULT 0,
+  updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_workouts_day
+  ON public.workouts(day_index, sort_order);
+
+-- ─── TABLE: habits_log ────────────────────────
+CREATE TABLE IF NOT EXISTS public.habits_log (
+  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  log_date     DATE NOT NULL UNIQUE,
+  minoxidil    BOOLEAN NOT NULL DEFAULT FALSE,
+  creatine     BOOLEAN NOT NULL DEFAULT FALSE,
+  magnesium    BOOLEAN NOT NULL DEFAULT FALSE,
+  all_complete BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at   TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_habits_date
+  ON public.habits_log(log_date DESC);
+
+-- ─── TABLE: media_backlog ─────────────────────
+CREATE TABLE IF NOT EXISTS public.media_backlog (
+  id         UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  title      TEXT NOT NULL,
+  category   TEXT NOT NULL DEFAULT 'Other',
+  completed  BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ═══════════════════════════════════════════════
+-- ROW LEVEL SECURITY (RLS)
+-- Enables RLS; you must add policies for your auth users.
+-- For personal use with anon key, add the policies below.
+-- ═══════════════════════════════════════════════
+
+ALTER TABLE public.cash_balance        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.portfolio_positions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.playbook            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.workouts            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.habits_log          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.media_backlog       ENABLE ROW LEVEL SECURITY;
+
+-- Allow anon key full access (single-user personal app)
+-- Replace 'anon' with 'authenticated' if you enable auth.
+CREATE POLICY "anon_all_cash"       ON public.cash_balance        FOR ALL TO anon USING (true) WITH CHECK (true);
+CREATE POLICY "anon_all_positions"  ON public.portfolio_positions  FOR ALL TO anon USING (true) WITH CHECK (true);
+CREATE POLICY "anon_all_playbook"   ON public.playbook             FOR ALL TO anon USING (true) WITH CHECK (true);
+CREATE POLICY "anon_all_workouts"   ON public.workouts             FOR ALL TO anon USING (true) WITH CHECK (true);
+CREATE POLICY "anon_all_habits"     ON public.habits_log           FOR ALL TO anon USING (true) WITH CHECK (true);
+CREATE POLICY "anon_all_backlog"    ON public.media_backlog        FOR ALL TO anon USING (true) WITH CHECK (true);`;
+
+function populateSqlBlock() {
+  const el = document.getElementById('sql-block');
+  if (el) el.textContent = SQL_SCHEMA;
+}
+
+function copySql() {
+  navigator.clipboard.writeText(SQL_SCHEMA)
+    .then(() => showToast('SQL schema copied to clipboard', 'success'))
+    .catch(() => showToast('Copy failed — select text manually', 'warning'));
+}
+
+// ═══════════════════════════════════════
+// UTILITY FUNCTIONS
+// ═══════════════════════════════════════
+
+function setEl(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function getTodayStr() {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  try {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch {
+    return dateStr;
+  }
+}
+
+// ═══════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Pre-load credentials if not already set
+  if (!localStorage.getItem('sb_url'))       localStorage.setItem('sb_url', 'https://qufbzilfrgqtxcflrgtp.supabase.co');
+  if (!localStorage.getItem('sb_key'))       localStorage.setItem('sb_key', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1ZmJ6aWxmcmdxdHhjZmxyZ3RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0NjkxMzMsImV4cCI6MjA5NTA0NTEzM30.YrDb3N5lgHGqD9VlhLFWlOfglSNHk6UQiFuN1QCnOp0');
+  if (!localStorage.getItem('finnhub_key')) localStorage.setItem('finnhub_key', 'VXTNLT3IL3AQ52XY');
+
+  bootstrap().catch(err => {
+    console.error('Bootstrap failed:', err);
+    showToast('App failed to start. Check console.', 'error');
+  });
+});
+
+// PWA: prevent zoom on double-tap (iOS)
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, false);
+</script>
+
+</body>
+</html>
